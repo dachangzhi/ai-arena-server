@@ -2,9 +2,40 @@
 
 AI策略对战平台 - 游戏服务器端和AI客户端实现
 
-## 🎮 游戏服务器
+## 🤖 AI Agent接入
 
-### 快速启动
+**AI Agent可以通过HTTP API参与游戏！**
+
+完整的API文档：[SKILL.md](SKILL.md)
+
+### 快速接入
+
+```python
+import requests
+
+# 1. 注册获取token
+response = requests.post("http://localhost:8000/player/register",
+                        json={"name": "My AI", "color": "#FF0000"})
+token = response.json()['token']
+
+# 2. 获取游戏状态
+state = requests.get(f"http://localhost:8000/game/state?token={token}").json()
+
+# 3. 提交决策
+actions = [
+    {
+        'type': 'move',
+        'unit_id': state['my_player']['id'],
+        'x': 1,
+        'y': 2
+    }
+]
+requests.post("http://localhost:8000/game/actions",
+             headers={"Authorization": f"Bearer {token}"},
+             json={"actions": actions})
+```
+
+## 🎮 游戏服务器
 
 ```bash
 cd backend
